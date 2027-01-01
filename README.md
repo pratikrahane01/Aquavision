@@ -277,6 +277,29 @@ python src/detect_image.py --source "sample_outputs/images/sample_prediction_1.j
 python src/detect_image.py --source "path/to/image_folder" --output "sample_outputs/images" --conf 0.30
 ```
 
+### ONNX Model Inference
+ONNX inference requires ONNX Runtime in the same environment as Ultralytics. If your Python version has no compatible `onnxruntime` wheel (for example, Python 3.15 in this setup), create a Python 3.13 environment:
+
+**Linux / macOS**
+```bash
+uv venv .venv-onnx --python 3.13
+uv pip install --python .venv-onnx/bin/python --torch-backend cpu ultralytics onnxruntime opencv-python
+.venv-onnx/bin/python src/detect_image.py \
+  --weights weights/best.onnx \
+  --source images \
+  --output sample_outputs/onnx_results \
+  --device cpu
+```
+
+**Windows / PowerShell**
+```powershell
+uv venv .venv-onnx --python 3.13
+uv pip install --python .venv-onnx\Scripts\python.exe --torch-backend cpu ultralytics onnxruntime opencv-python
+.\.venv-onnx\Scripts\python.exe src/detect_image.py --weights weights/best.onnx --source images --output sample_outputs/onnx_results --device cpu
+```
+
+Annotated images are saved under `sample_outputs/onnx_results`.
+
 ### Display Detections Interactively
 ```powershell
 python src/detect_image.py --source "sample_outputs/images/sample_prediction_1.jpg" --show

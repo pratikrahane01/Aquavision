@@ -31,6 +31,12 @@ def parse_args():
         help="Path to trained weights file (default: weights/best.pt).",
     )
     parser.add_argument(
+        "--imgsz",
+        type=int,
+        default=640,
+        help="Inference image size (default: 640).",
+    )
+    parser.add_argument(
         "--conf",
         type=float,
         default=0.25,
@@ -73,16 +79,17 @@ def main():
     print("==================================================")
     print("   AquaVision YOLO11n - River Waste Detection     ")
     print("==================================================")
-    print(f"Loading model weights...")
+    print("Loading model weights...")
     model = load_model(args.weights)
     print(f"Model loaded successfully. Classes: {list(model.names.values())}")
 
-    output_dir = Path(args.output)
+    output_dir = Path(args.output).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Perform inference
     kwargs = {
         "source": str(source_path),
+        "imgsz": args.imgsz,
         "conf": args.conf,
         "iou": args.iou,
         "save": True,
@@ -93,7 +100,7 @@ def main():
     if args.device is not None:
         kwargs["device"] = args.device
 
-    print(f"Running inference on: {source_path}")
+    print(f"Running inference on: {source_path} (imgsz={args.imgsz})")
     results = model.predict(**kwargs)
 
     total_detections = 0
@@ -105,11 +112,21 @@ def main():
         print(f"\n[{i+1}/{len(results)}] {Path(r.path).name}: {num_boxes} debris items detected")
         for box in r.boxes:
             cls_id = int(box.cls[0])
-            cls_name = model.names.get(cls_id, f"class_{cls_id}")
+            cls_name = model.names.get(cls_id,import time
+import onnxruntime as ort
+
+opts = ort.SessionOptions()
+opts.intra_op_num_threads = 4
+opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+
+session = ort.InferenceSession("best.onnx", sess_options=opts, providers=["CPUExecutionProvider"]) f"class_{cls_id}")
             confidence = float(box.conf[0])
             coords = box.xyxy[0].tolist()
             class_counts[cls_name] = class_counts.get(cls_name, 0) + 1
-            print(f"  - {cls_name:<16} (Confidence: {confidence:.1%}) at [{coords[0]:.0f}, {coords[1]:.0f}, {coords[2]:.0f}, {coords[3]:.0f}]")
+            print(
+                f"  - {cls_name:<16} (Confidence: {confidence:.1%}) "
+                f"at [{coords[0]:.0f}, {coords[1]:.0f}, {coords[2]:.0f}, {coords[3]:.0f}]"
+            )
 
         if args.show:
             annotated_frame = r.plot()
@@ -130,6 +147,6 @@ def main():
     print(f"Annotated outputs saved: {output_dir.resolve()}")
     print("==========================================")
 
-
+    
 if __name__ == "__main__":
     main()
