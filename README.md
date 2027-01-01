@@ -174,19 +174,7 @@ The model was trained for **100 epochs** using transfer learning initialized fro
 
 ---
 
-## 9. Model Evaluation Results
 
-AquaVision achieved outstanding detection performance on the held-out validation set:
-
-| Evaluation Metric | Score (Percentage) | Score (Decimal) |
-|---|:---:|:---:|
-| **Precision** | **97.74%** | `0.9774` |
-| **Recall** | **94.83%** | `0.9483` |
-| **mAP@50 (IoU = 0.50)** | **97.88%** | `0.9788` |
-| **mAP@50-95 (IoU = 0.50:0.95)** | **73.06%** | `0.7306` |
-| **F1 Score** | **96.27%** | `0.9627` |
-
-$$\text{F1 Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = 2 \times \frac{0.9774 \times 0.9483}{0.9774 + 0.9483} = \mathbf{96.27\%}$$
 
 For comprehensive per-class breakdowns, loss curves, and analysis, see the [Performance Metrics Document](evaluation/performance_metrics.md).
 
